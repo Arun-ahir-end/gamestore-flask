@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ game.title }}</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Buy: {{ game.title }}</h1>
+  <p>Price: ₹{{ game.price }}</p>
+
+  <form id="paymentForm" action="{{ url_for('success') }}" method="POST">
+    <input type="hidden" name="game" value="{{ game.title }}">
+    <!-- Hidden field to receive Razorpay payment id -->
+    <input type="hidden" id="razorpay_payment_id" name="razorpay_payment_id">
+    <button type="button" id="rzp-button">Pay ₹{{ game.price }}</button>
+  </form>
+
+  <script>
+    var options = {
+      "key": "{{ razorpay_key }}", // Razorpay Key ID
+      "amount": "{{ order.amount }}", // in paise
+      "currency": "INR",
+      "name": "{{ game.title }}",
+      "description": "Game purchase",
+      "order_id": "{{ order.id }}",
+      "handler": function (response){
+        // put payment id in form and submit
+        document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+        document.getElementById('paymentForm').submit();
+      },
+      "prefill": {
+        "name": "{{ user.name }}",
+        "email": "{{ user.email }}"
+      }
+    };
+    var rzp1 = new Razorpay(options);
+    document.getElementById('rzp-button').onclick = function(e){
+      rzp1.open();
+      e.preventDefault();
+    }
+  </script>
+</body>
+</html>
